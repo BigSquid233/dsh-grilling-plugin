@@ -1,0 +1,53 @@
+{
+  "name": "@local/dsh-grilling",
+  "version": "3.0.0",
+  "private": true,
+  "description": "先问后做 / Ask First: a pure DeepSeek Harness plugin (ships no skills) that turns any installed skill into a persistent mode, with global defaults + per-session overrides, a draggable hideable floating ball, native clickable question cards with reviewable answered bubbles, and a written-plan hard gate before mutating tools.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BigSquid233/dsh-grilling-plugin.git"
+  },
+  "homepage": "https://github.com/BigSquid233/dsh-grilling-plugin#readme",
+  "bugs": {
+    "url": "https://github.com/BigSquid233/dsh-grilling-plugin/issues"
+  },
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./assets/icon.svg"
+  },
+  "files": [
+    "lib",
+    "assets",
+    "locale",
+    "docs",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "dsh-plugin",
+    "dsh-bundle",
+    "deepseek-harness",
+    "skill",
+    "grilling",
+    "multiple-choice",
+    "ask-first",
+    "hard-gate"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ]
+    }
+  }
+}

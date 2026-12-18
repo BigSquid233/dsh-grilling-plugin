@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Ask First",
+    "description": "Ask first, confirm the plan, then act: global defaults + per-session overrides stored in the session log for any skill, a draggable hideable floating ball, native clickable question cards with reviewable answered bubbles, and a written-plan confirmation card backed by a tools/pre-execute hard gate."
+  }
+}
