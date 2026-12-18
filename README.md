@@ -1,8 +1,26 @@
-# 先问后做 · Ask First（@local/dsh-grilling）
+# 先问后做 · Ask First（dsh-grilling-plugin）
 
 把**内置的 grilling 技能**变成 DSH 的**常驻工作模式**：开启后，技能正文会注入每个新请求；在书面计划被批准之前，模型只能提问、查资料和写计划，不能写入文件、执行命令或改动工作区。
 
 本插件是原「拷问模式」的 **4.0 版本**，融合了 [dsh-grill-deck](https://github.com/cyberfish2026/dsh-grill-deck) 的回看体验与 DSH 原生硬门禁。4.0 起技能随插件打包，不再依赖宿主技能市场，也不再提供技能切换。
+
+## 安装
+
+已发布到 npm：[dsh-grilling-plugin@4.0.0](https://www.npmjs.com/package/dsh-grilling-plugin)
+
+### DSH CLI
+
+```powershell
+dsh plugin --profile web add dsh-grilling-plugin
+```
+
+把 `web` 换成你实际使用的 profile 名称；装好后按提示重载 DSH。
+
+### DSH Desktop
+
+打开「插件」→「添加插件」，搜索或输入包名 `dsh-grilling-plugin` 安装，然后重载。
+
+> 内置的 `grilling` 技能随包发布，无需另外安装或切换技能；启动后可在「设置 → 先问后做」或左侧栏控制中心调整默认设置。
 
 ## 使用说明
 
@@ -123,7 +141,7 @@
 ```text
 dsh-grilling-plugin/
 ├─ package.json          # DSH bundle + Web client 清单（files 含 skills）
-├─ cordis.patch.yml      # 插入一行 Host 插件 @local/dsh-grilling
+├─ cordis.patch.yml      # 插入一行 Host 插件 dsh-grilling-plugin
 ├─ skills/grilling/SKILL.md  # 内置技能正文（随包发布）
 ├─ lib/
 │  ├─ index.js           # Host：控制器、注入、门禁、会话覆盖、前置查重、HTTP API、工具注册

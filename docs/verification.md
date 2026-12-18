@@ -66,3 +66,17 @@ node --test test/plugin.test.mjs
 3. `README.md` 新增「使用说明」小节，只列入口、全局默认、当前会话、提问与回看、计划门禁的操作说明。
 4. 全文检索 `先提问|再确认，确认|确认后才允许|先问后做，先确认|Ask first, confirm|confirm the plan, then act|settingsSubtitle` 无匹配；`node --check` 与 `node --test test/plugin.test.mjs` 仍为 12 项全部通过。
 5. 本次为文案与文档改动，未改插件运行逻辑；宿主已重载 `include:dsh-grilling`，设置页真机确认生效。
+
+## npm 发布验证（2026-12-19）
+
+- 发布包：`dsh-grilling-plugin@4.0.0`（公开、`latest` 标签），来源为仓库当前 `4.0.0` 代码的发布副本；只调整了发布元数据（包名、`private`、`engines`、`cordis.patch.yml` 插件名、客户端/服务端插件 ID 与发布副本测试断言），未改动功能逻辑。
+- 发布前：`node --check lib/index.js`、`node --check lib/client.js` 通过；`node --test test/plugin.test.mjs` 12 项全部通过；`npm pack --dry-run` 共 11 个文件（含 `skills/grilling/SKILL.md`），包大小 48.3 kB，unpacked 180.1 kB。
+- 认证：`npm whoami` → `bigsquid233`。因普通登录会话发布返回 `E403`（要求 2FA 或带 bypass 2FA 的 Granular Access Token），在 npm 网站创建了细粒度发布令牌（名称 `dsh-grilling-publish-20261219`，仅本机 `~/.npmrc` 保存，不入库），随后 `npm publish --access public` 返回 `+ dsh-grilling-plugin@4.0.0`（HTTP 202 Accepted）。
+- 线上验证：
+  - `npm view dsh-grilling-plugin@4.0.0 version dist-tags.latest dist.shasum engines repository.url`
+    - `version = '4.0.0'`、`dist-tags.latest = '4.0.0'`
+    - `dist.shasum = '71edf87c11b5f0e319fb38c80bcced3912b18446'`（与发布前 dry-run 一致）
+    - `engines = { dsh: '>=0.3.0-rc.4', node: '>=22' }`
+    - `repository.url = 'git+https://github.com/BigSquid233/dsh-grilling-plugin.git'`
+  - Registry 文档 `https://registry.npmjs.org/dsh-grilling-plugin`：`versions = 0.0.0-stage, 4.0.0`，`dist-tags.latest = 4.0.0`，tarball `https://registry.npmjs.org/dsh-grilling-plugin/-/dsh-grilling-plugin-4.0.0.tgz`。其中 `0.0.0-stage` 是 npm 首次发布异步处理期间自动生成的占位版本，处理完成后 `latest` 已指向 `4.0.0`。
+- 页面：`https://www.npmjs.com/package/dsh-grilling-plugin`。安装命令：`dsh plugin --profile web add dsh-grilling-plugin`。
