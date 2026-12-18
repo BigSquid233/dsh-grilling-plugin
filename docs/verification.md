@@ -5,8 +5,8 @@
 环境：
 
 - DeepSeek Harness 桌面端，Web GUI `http://127.0.0.1:63637`
-- 插件以 `link:D:/工作区2/dsh-grilling-plugin` 安装在 `C:\Users\Administrator\.dsh\profiles\desktop`
-- 状态文件：`C:\Users\Administrator\.dsh\plugin-data\dsh-grilling\state.json`
+- 插件以 `link:<local-checkout>` 安装在 DSH 的 `desktop` profile
+- 状态文件：`<DSH profile data>/dsh-grilling/state.json`
 
 ## 自动化测试
 
