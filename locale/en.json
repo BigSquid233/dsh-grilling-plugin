@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Ask First",
-    "description": "Ask first, confirm the plan, then act: a bundled grilling skill (shipped with the plugin, nothing to install or switch), global defaults + per-session overrides stored in the session log, a draggable hideable floating ball and sidebar entry, native clickable question cards with reviewable answered bubbles, configurable answer timeouts, an independent pre-question web search for existing solutions shown on the card, and a written-plan confirmation card backed by a tools/pre-execute hard gate."
+    "description": "A persistent grilling mode: a bundled grilling skill (shipped with the plugin, nothing to install or switch), global defaults + per-session overrides stored in the session log, a draggable hideable floating ball and sidebar entry, native clickable question cards with reviewable answered bubbles, configurable answer timeouts, an independent pre-question web search for existing solutions shown on the card, and a written-plan confirmation card backed by a tools/pre-execute hard gate."
   }
 }

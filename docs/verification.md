@@ -58,3 +58,11 @@ node --test test/plugin.test.mjs
 - `state.json`：`version: 5`、`defaultEnabled: false`、`optionsLanguage: "auto"`、`summaryConfirm: true`、`floatingBallEnabled: true`、`answerTimeoutSeconds: 600`、`presearchEnabled: true`。
 - 当前会话：保持验证前的「仅本会话临时覆盖 / 已开启」，未修改用户的会话覆盖；硬门禁仍处于已批准状态（本会话）。
 - 悬浮球：总开关开启、可见，面板已收起；测试过程中改动的全局值已全部还原。
+
+## 文案清理（删除口号式重复句，只保留功能说明）
+
+1. 设置页「先问后做 · Ask First」标题下方的副标题已移除，不再显示「先提问、再确认，确认之后才允许动手。左下角头像 → 设置 → 先问后做。」等口号与入口重复说明；真机打开「设置 → 先问后做 · Ask First」，UIA 树中标题「先问后做」后直接是「全局默认值（设置页管）」分组，各设置项正常。
+2. 插件元数据描述同步改为功能列表（中文以「常驻拷问工作模式：」开头，英文以「A persistent grilling mode:」开头），不再带口号。
+3. `README.md` 新增「使用说明」小节，只列入口、全局默认、当前会话、提问与回看、计划门禁的操作说明。
+4. 全文检索 `先提问|再确认，确认|确认后才允许|先问后做，先确认|Ask first, confirm|confirm the plan, then act|settingsSubtitle` 无匹配；`node --check` 与 `node --test test/plugin.test.mjs` 仍为 12 项全部通过。
+5. 本次为文案与文档改动，未改插件运行逻辑；宿主已重载 `include:dsh-grilling`，设置页真机确认生效。
