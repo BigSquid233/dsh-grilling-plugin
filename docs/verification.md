@@ -8,7 +8,7 @@
 - 插件以 `link:<local-checkout>` 安装在 DSH 的 `desktop` profile
 - 状态文件：`<DSH profile data>/dsh-grilling/state.json`
 
-## 自动化测试
+## 自动化测试（4.0.0）
 
 ```powershell
 node --check lib/index.js
@@ -16,46 +16,45 @@ node --check lib/client.js
 node --test test/plugin.test.mjs
 ```
 
-结果：语法检查通过；12 项测试全部通过（pass 12 / fail 0）。
+结果：语法检查通过；**12 项测试全部通过（pass 12 / fail 0）**。
 
-新增/更新的用例覆盖：
+覆盖范围：
 
-- 三层优先级：全局默认 → 单会话 `override: on|off|skill` → 子代理隔离；
-- `gateScope=grilling`（默认）只对 `grilling` 生效，`gateScope=all` 对所有已启用模式生效，关闭模式后不启用门禁；
-- 硬门禁在 `grilling_submit_plan` 批准前拒绝变更类工具，批准后解锁，下一条用户消息重新上锁；
-- `optionsLanguage`（`auto` / `zh` / `en`）持久化与非法值拒绝；
-- `summaryConfirm=false` 时在 `grilling` 模式提示词中追加「总结确认已关闭」覆盖提示，`floatingBallEnabled` 持久化且默认均为 `true`；
-- 客户端脚本注册 `conversation.input.dock`、`settings.section`、`settings.section.icon` 插槽并注入样式。
-- **纯插件约束（3.0.0）**：仓库不存在 `lib/skill` 及任何 `SKILL.md`，Host 不再解析或注册技能；没有任何技能 provider 时插件仍可加载、`/grilling/api/skills` 返回空列表且不伪造 `grilling` 条目，开启默认技能返回 `404 skill_not_found` / `409 skill_unavailable`；安装外部 `grilling` provider 后列表只显示真实来源，能正常注入正文并启用硬门禁。
+- 内置 `skills/grilling/SKILL.md` 存在且可解析，Host 不依赖 `ctx.skills`，内置技能缺失时拒绝开启；
+- `grill_round` 被原生工具占用时回退注册 `grilling_round`，注入正文与硬门禁说明中的工具名同步替换；
+- 旧版 `state.json`（v1–v4，含 `enabled`/`defaultEnabled`/`skill`/`defaultSkill`/`gateScope`）迁移到 v5，旧字段丢弃，新字段取默认值；
+- 默认值、选项语言、回答超时、总结确认、悬浮球、提问前查重的持久化与非法值拒绝；
+- 三层优先级：全局默认 → 单会话 `override: on|off|follow` → fork 继承与子代理隔离；
+- 回答超时同时转发给原生提问卡与书面计划确认卡；设为 `0` 时不传 `timeoutMs`（不超时）；
+- 提问前查重：搜索在提问卡弹出之前完成，结果作为独立问题追加，不修改原问题与原选项；禁用或未传 `research_query` 时不搜索；`ok` / `no_results` / `timeout` / `unavailable` 状态均如实呈现且不编造来源；
+- 硬门禁在 `grilling_submit_plan` 获批前拒绝变更类工具，批准后解锁，下一条用户消息重新上锁，子代理不受影响；
+- 客户端注册左侧栏、设置页、悬浮球、计划确认卡、已答气泡；旧技能切换 UI 与 `/grilling/api/skills` 已移除。
 
-## 纯插件改造与重载验证（3.0.0）
+## 重载与提示词注入
 
-1. 删除 `lib/skill/SKILL.md` 与 `lib/skill/original/SKILL.md`，整个仓库不再包含任何 `SKILL.md`。
-2. Host 的 `parseSkillDocument`、`SKILL_FILE`、`builtinDefinition`、`syncRuntimeSkill` 及 `ctx.skills.register()` 调用全部移除；`loadSkill` 统一走 `ctx.skills.get()`，`/grilling/api/skills` 只返回 `ctx.skills.list()` 的真实结果。
-3. 默认技能名保留 `grilling`（向后兼容旧 `state.json`）。在装有外部 `grilling` 技能的环境里，通过插件管理器禁用再启用 `include:dsh-grilling` 重载成功，系统提示立即重新注入外部 `grilling` 的完整正文与硬门禁说明，证明技能来自宿主注册表而非插件自带文件。
-4. `package.json` 版本升至 `3.0.0`，补齐 `repository` / `homepage` / `bugs` 指向 GitHub 仓库；README 与本文档同步更新。
+1. 通过插件管理器禁用再启用 `include:dsh-grilling`，两次返回 `application: "applied"`，插件热重载成功。
+2. 系统提示立即出现新版 `# Persistent mode: grilling`（内置 Interview core 正文）、总结确认与 `# 先问后做 · 硬门禁`。
+3. 由于 DSH 原生已占用 `grill_round`，提示词与硬门禁中的工具名统一显示为回退名 `grilling_round`，并包含 `research_query` 提问前查重说明。
 
-## 真机界面验证
+## 真机界面验证（4.0.0）
 
-1. **设置页**：左下角头像 →「设置」→「先问后做 · Ask First」正常打开；全局默认值区域显示默认开启、默认技能 `grilling`、门禁范围「仅先问后做模式（默认）」、选项语言「跟随界面 / 中文 / English」与技能列表。
-2. **选项语言**：点「English」后插件控件与提示切为英文；点回「跟随界面」恢复中文，其他界面未受影响。
-3. **全局默认开关**：将默认开启拨为关；其他会话/面板同步显示已关闭。
-4. **默认技能点选**：通过无障碍单选按钮选择 `computer-use` 成功，随后切回 `grilling`；不是键盘输入。
-5. **单会话覆盖**：悬浮面板拨动「本会话开关」后，当前会话出现「仅本会话临时覆盖」与「已开启」徽章；Host 在下一请求注入所选技能与门禁说明。
-6. **恢复跟随全局**：点击「恢复跟随全局」后面板显示「跟随全局 / 已关闭」，系统提示撤销持久模式。
-7. **门禁范围修复**：会话覆盖 `skill computer-use` 时发现旧逻辑错误地对非 `grilling` 技能也启用门禁；改为 `enabled && (gateScope === 'all' || effectiveSkill === 'grilling')` 后重载，系统只注入 `computer-use` 持久模式、不再附带硬门禁。
-8. **悬浮球**：默认位置可见；点击展开面板。拖动到新位置后重载插件，位置保持不变。
-9. **隐藏与恢复**：点击「隐藏悬浮球」后面板关闭、球消失、窗口右边缘出现小耳朵；点击耳朵球重新出现并展开面板。隐藏后重载插件仍保持隐藏，直到点击耳朵恢复。
-10. **打开设置**：面板内「打开设置」通过 DSH 注册的 `settings.open` 命令打开设置，并自动点击「先问后做 · Ask First」导航，直接进入插件分区。
-11. **已答气泡**：通过 `grill_round` 提出一轮真实问题并作答后，对话流中出现可折叠的「Grill 问答 · 已答」气泡，展开可见题干、选项、所选答案与自定义输入，并提供「复制」。计划确认卡相关注册随客户端加载，未在界面单独触发。
-12. **左侧栏入口**：左侧功能列表末尾（「MCP连接器」之后、「更多」之前）出现火焰图标入口「先问后做」；点击后右侧主区域打开独立控制中心，显示当前会话状态（仅本会话临时覆盖 / 已开启）、本会话开关、会话技能下拉（跟随全局 grilling）、硬门禁状态（已批准，可执行）、恢复跟随全局与刷新列表，下方显示全局默认值、门禁范围、选项语言与技能列表。选中行高亮，点击不离开当前会话上下文。
-13. **总结确认开关与警告弹窗**：设置页、左侧栏控制中心、右下角悬浮球面板均出现「总结确认」开关。从控制中心关闭时弹出「关闭总结确认？」警告弹窗；点「取消」设置不变，再次关闭并点「确认关闭」后 `state.json` 写入 `summaryConfirm:false`，系统提示注入「先问后做 · 总结确认已关闭」；从悬浮球面板关闭同样弹窗、确认后注入。重新开启（原本关闭时无需弹窗）后 `state.json` 恢复 `summaryConfirm:true`，覆盖提示立即撤销。真实设置页内开关同样生效。
-14. **悬浮球总开关**：真实设置页与左侧栏控制中心均出现「悬浮球」开关。关闭后 `state.json` 写入 `floatingBallEnabled:false`，返回对话视图悬浮球不再显示；重新开启后写入 `true`，返回对话视图悬浮球恢复显示（`helpText="先问后做"` 按钮可见）。该行为区别于面板内的「隐藏悬浮球」（后者仅收进边缘耳朵）。
-15. **客户端状态同步**：验证中曾发现主面板/悬浮球开关不反映真实状态，原因是客户端 `applyStatePayload` 未拷贝 `summaryConfirm` 与 `floatingBallEnabled`；补齐后重载，三处界面开关状态一致。
+1. **左侧栏入口 / 控制中心**：左侧功能列表末尾的「先问后做」按钮打开右侧主面板。面板显示：
+   - 当前会话状态「仅本会话临时覆盖 / 已开启」；
+   - 「本会话技能」固定说明：`grilling · 本插件已强绑定内置 grilling 技能（随插件打包），无需安装或切换。`，**没有技能下拉或切换控件**；
+   - 硬门禁状态、恢复跟随全局、默认开启、选项语言（跟随界面 / 中文 / English）、回答超时时间、总结确认、提问前查重、悬浮球与内置技能分组；
+   - 全局设置分组中不再出现 `gateScope`（门禁范围）或 `defaultSkill` 选择项。
+2. **回答超时保存**：在控制中心把「回答超时时间」数字输入从 `600` 改为 `0` 并点击「保存」，界面立即显示「当前：不超时」；检查 `state.json` 已写为 `version: 5`、`answerTimeoutSeconds: 0`（旧 v4 文件完成迁移落盘）。随后改回 `600` 并保存，界面显示「当前：600 秒」，状态文件写为 `answerTimeoutSeconds: 600`。
+3. **提问前查重开关**：在控制中心拨动「提问前查重」关闭，`state.json` 写为 `presearchEnabled: false`；再次拨动恢复开启，状态文件写回 `presearchEnabled: true`。
+4. **悬浮球面板**：返回对话视图后，悬浮球按钮（`helpText="先问后做"`）可展开。面板显示「仅本会话临时覆盖 / 已开启」、固定的内置技能说明、总结确认开关、硬门禁状态以及「恢复跟随全局」「打开设置」「隐藏悬浮球」按钮；**没有技能下拉框**。验证后已收起面板。
+5. **设置同步**：控制中心、悬浮球面板与状态文件对超时、查重、总结确认等字段一致；`optionsLanguage` 等 3.x 已有功能未改动。
+
+## 未在真机触发的部分
+
+- 本轮验证未让模型发起真实的 `grill_round` 工具调用，因此「提问前联网搜索并追加现成方案问题」与「回答超时传给真实原生提问卡」的端到端弹卡行为由上述单元测试（mock 的 `userQuestions.ask` 与 `web.search`）覆盖，未在 GUI 中弹出真实卡片。
+- 已答气泡与书面计划确认卡的注册/渲染逻辑保持 3.x 实现并由测试覆盖，本轮未重新弹卡验证。
 
 ## 验证后状态
 
-- 全局默认：`defaultEnabled=false`、`defaultSkill=grilling`、`gateScope=grilling`、`optionsLanguage=auto`、`summaryConfirm=true`、`floatingBallEnabled=true`（`state.json` 为 `version: 4`）。
-- 当前会话覆盖：已恢复「跟随全局」。
-- 悬浮球：总开关开启、可见，位置已持久化，设置弹窗与面板均已关闭。
-- 测试过程中产生的临时覆盖与门禁状态均已清理，未残留测试数据。
+- `state.json`：`version: 5`、`defaultEnabled: false`、`optionsLanguage: "auto"`、`summaryConfirm: true`、`floatingBallEnabled: true`、`answerTimeoutSeconds: 600`、`presearchEnabled: true`。
+- 当前会话：保持验证前的「仅本会话临时覆盖 / 已开启」，未修改用户的会话覆盖；硬门禁仍处于已批准状态（本会话）。
+- 悬浮球：总开关开启、可见，面板已收起；测试过程中改动的全局值已全部还原。

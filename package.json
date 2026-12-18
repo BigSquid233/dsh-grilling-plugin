@@ -1,8 +1,8 @@
 {
   "name": "@local/dsh-grilling",
-  "version": "3.0.0",
+  "version": "4.0.0",
   "private": true,
-  "description": "先问后做 / Ask First: a pure DeepSeek Harness plugin (ships no skills) that turns any installed skill into a persistent mode, with global defaults + per-session overrides, a draggable hideable floating ball, native clickable question cards with reviewable answered bubbles, and a written-plan hard gate before mutating tools.",
+  "description": "先问后做 / Ask First: a DeepSeek Harness plugin with a bundled grilling skill, global defaults + per-session overrides, a draggable hideable floating ball and sidebar entry, native clickable question cards with reviewable answered bubbles, configurable answer timeout, pre-question web search for existing solutions, and a written-plan hard gate before mutating tools.",
   "license": "MIT",
   "type": "module",
   "repository": {
@@ -21,6 +21,7 @@
   },
   "files": [
     "lib",
+    "skills",
     "assets",
     "locale",
     "docs",
